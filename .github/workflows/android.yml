@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK Without Wrapper
 
 on:
   push:
@@ -15,26 +15,24 @@ jobs:
     - name: Unzip project
       run: unzip *.zip -d project
 
-    - name: Find project folder
-      run: |
-        cd project
-        PROJECT_DIR=$(find . -name "gradlew" -type f | head -n 1 | xargs dirname)
-        echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-
     - name: Set up JDK
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
         java-version: '17'
 
+    - name: Install Gradle
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gradle
+
     - name: Build APK
       run: |
-        cd project/$PROJECT_DIR
-        chmod +x gradlew
-        ./gradlew assembleDebug
+        cd project/super-mem-main
+        gradle assembleDebug --no-daemon
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        path: project/**/app/build/outputs/apk/debug/app-debug.apk
+        path: project/super-mem-main/app/build/outputs/apk/debug/app-debug.apk
