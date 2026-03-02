@@ -15,6 +15,12 @@ jobs:
     - name: Unzip project
       run: unzip *.zip -d project
 
+    - name: Find project folder
+      run: |
+        cd project
+        PROJECT_DIR=$(find . -name "gradlew" -type f | head -n 1 | xargs dirname)
+        echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+
     - name: Set up JDK
       uses: actions/setup-java@v4
       with:
@@ -23,7 +29,7 @@ jobs:
 
     - name: Build APK
       run: |
-        cd project/super-mem-main
+        cd project/$PROJECT_DIR
         chmod +x gradlew
         ./gradlew assembleDebug
 
@@ -31,4 +37,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
-        path: project/super-mem-main/app/build/outputs/apk/debug/app-debug.apk
+        path: project/**/app/build/outputs/apk/debug/app-debug.apk
